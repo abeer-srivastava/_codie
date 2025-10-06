@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String    @id       @default(uuid())
+  email       String    @unique
+  name        String?
+  createdAt   DateTime            @default(now())
+  snippets    Snippet[]
+}
+
+model Snippet {
+  id          String    @id       @default(uuid())
+  userId      String    
+  title       String?
+  language    String
+  content     String              @db.Text
+  createdAt   DateTime            @default(now())
+  status      String
+  analysis    Analysis?
+  reviews     Reviews[]
+  user        User      @relation(fields: [userId],references: [id])
+}
+
+model Analysis{
+  id          String      @id      @default(uuid())
+  snippetId   String      @unique
+  astJson     Json?
+  metrics     Json
+  producedAt  DateTime             @default(now())
+  snippet     Snippet     @relation(fields: [snippetId],references:[id])
+}
+
+model Reviews{
+  id          String      @id  @default(uuid())
+  snippetId   String      
+  model       String
+  prompt      String?
+  response    Json?
+  createdAt   DateTime          @default(now())
+  snippet     Snippet           @relation(fields: [snippetId],references: [id])
+
+}
